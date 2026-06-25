@@ -1,0 +1,24 @@
+{
+  "name": "USMLE Step 1 MCQ",
+  "short_name": "Step1 MCQ",
+  "description": "USMLE Step 1 question bank powered by First Aid 2026",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0D1117",
+  "theme_color": "#161B22",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='32' fill='%230D1117'/><rect x='16' y='16' width='160' height='160' rx='24' fill='url(%23g)'/><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%232563EB'/><stop offset='1' stop-color='%237C3AED'/></linearGradient></defs><text x='96' y='130' font-family='Arial' font-weight='900' font-size='80' fill='white' text-anchor='middle'>Rx</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='80' fill='%230D1117'/><rect x='32' y='32' width='448' height='448' rx='64' fill='url(%23g)'/><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%232563EB'/><stop offset='1' stop-color='%237C3AED'/></linearGradient></defs><text x='256' y='345' font-family='Arial' font-weight='900' font-size='200' fill='white' text-anchor='middle'>Rx</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["education", "medical"],
+  "lang": "en"
+}

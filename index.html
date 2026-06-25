@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"/>
+<meta name="theme-color" content="#161B22"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Step1 MCQ"/>
+<meta name="description" content="USMLE Step 1 MCQ powered by First Aid 2026"/>
+<link rel="manifest" href="manifest.json"/>
+<title>USMLE Step 1 MCQ</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg:      #0D1117;
+    --surface: #161B22;
+    --border:  #21262D;
+    --border2: #30363D;
+    --text:    #E6EDF3;
+    --muted:   #8B949E;
+    --dim:     #7D8590;
+    --blue:    #2563EB;
+    --purple:  #7C3AED;
+    --green:   #3FB950;
+    --red:     #F85149;
+    --amber:   #E0A050;
+    --lblue:   #79C0FF;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; overflow-x: hidden; }
+  body { padding-top: var(--safe-top); }
+
+  /* ── LAYOUT ── */
+  #app { min-height: 100dvh; display: flex; flex-direction: column; }
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    gap: 8px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .logo-icon {
+    width: 34px; height: 34px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    border-radius: 9px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 900; color: #fff; letter-spacing: -0.5px;
+  }
+  .logo-text { font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; line-height: 1.2; }
+  .logo-sub  { font-size: 10px; color: var(--dim); }
+  .h-right   { display: flex; gap: 7px; align-items: center; flex-shrink: 0; }
+
+  .scroll-content { flex: 1; overflow-y: auto; padding: 20px 16px calc(20px + var(--safe-bot)); max-width: 600px; margin: 0 auto; width: 100%; }
+
+  /* ── BUTTONS ── */
+  button { font-family: inherit; cursor: pointer; border: none; outline: none; }
+  .btn-ghost {
+    background: none; border: 1px solid var(--border2); border-radius: 8px;
+    padding: 7px 13px; color: var(--dim); font-size: 13px; font-weight: 500;
+  }
+  .btn-ghost:active { opacity: 0.7; }
+  .btn-nav {
+    background: none; border: 1px solid var(--border2); border-radius: 8px;
+    padding: 6px 11px; color: var(--dim); font-size: 12px; font-weight: 600;
+  }
+  .btn-nav.active { background: #2563EB20; border-color: var(--blue); color: var(--lblue); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    border-radius: 12px; padding: 15px; color: #fff;
+    font-size: 16px; font-weight: 700; width: 100%; margin-top: 24px;
+    letter-spacing: -0.2px; border: none;
+  }
+  .btn-primary:disabled { background: var(--border); color: #555; cursor: not-allowed; }
+  .btn-primary:active:not(:disabled) { opacity: 0.85; }
+  .btn-next {
+    background: #3FB95018; border: 1.5px solid var(--green); border-radius: 12px;
+    padding: 13px; color: var(--green); font-size: 15px; font-weight: 700; flex: 1;
+  }
+  .btn-submit {
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    border-radius: 12px; padding: 13px; color: #fff;
+    font-size: 15px; font-weight: 700; flex: 1; border: none;
+  }
+  .btn-submit:disabled { background: var(--border); color: #555; cursor: not-allowed; }
+
+  /* ── PILLS ── */
+  .pill {
+    background: var(--border); border: 1px solid var(--border2); border-radius: 20px;
+    padding: 4px 10px; font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 4px;
+  }
+  .pill strong { color: var(--text); }
+
+  /* ── SECTION LABELS ── */
+  .sec-label { font-size: 11px; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: 0.8px; margin: 22px 0 10px; }
+
+  /* ── HOME ── */
+  .hero { text-align: center; margin-bottom: 24px; }
+  .hero h1 {
+    font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 5px;
+    background: linear-gradient(135deg, var(--text) 0%, var(--dim) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero p { font-size: 13px; color: var(--dim); }
+
+  .mode-row { display: flex; gap: 8px; margin-bottom: 4px; }
+  .mode-btn {
+    flex: 1; background: var(--surface); border: 1.5px solid var(--border2);
+    border-radius: 10px; padding: 11px 8px; font-size: 13px; font-weight: 600;
+    color: var(--muted); text-align: center;
+  }
+  .mode-btn.active { background: #2563EB15; border-color: var(--blue); color: var(--lblue); }
+
+  .topics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .topic-card {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 12px 8px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+    transition: border-color .12s, background .12s;
+  }
+  .topic-card.selected { }
+  .topic-card:active { opacity: 0.75; }
+  .topic-icon { font-size: 22px; line-height: 1; }
+  .topic-label { font-size: 10px; font-weight: 600; color: var(--muted); line-height: 1.3; }
+
+  .mix-banner {
+    background: #2563EB12; border: 1px solid #2563EB35; border-radius: 10px;
+    padding: 11px 13px; margin-top: 16px; font-size: 13px; color: var(--lblue);
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .mix-banner .clear-btn {
+    margin-left: auto; background: none; border: 1px solid var(--border2);
+    border-radius: 6px; padding: 3px 9px; font-size: 11px; color: var(--dim);
+  }
+
+  /* ── DIFFICULTY ── */
+  .diff-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .diff-btn {
+    background: var(--surface); border: 1.5px solid var(--border2); border-radius: 10px;
+    padding: 10px 16px; color: var(--muted); font-size: 14px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .diff-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .diff-desc { font-size: 10px; font-weight: 400; opacity: 0.75; }
+
+  /* ── CONFIG SCREEN ── */
+  .config-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .config-icon { font-size: 36px; }
+  .config-title { font-size: 21px; font-weight: 800; }
+  .config-sub   { font-size: 12px; color: var(--dim); margin-top: 2px; }
+
+  /* ── QUIZ ── */
+  .q-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 12px; }
+  .meta-row { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tag { border-radius: 20px; padding: 3px 10px; font-size: 10px; font-weight: 700; }
+  .res-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    border-radius: 20px; padding: 5px 13px; font-size: 13px; font-weight: 700; margin-bottom: 12px;
+  }
+  .res-badge.correct { background: #3FB95018; border: 1px solid var(--green); color: var(--green); }
+  .res-badge.wrong   { background: #F8514918; border: 1px solid var(--red);   color: var(--red);   }
+  .q-text { font-size: 15px; line-height: 1.75; color: var(--text); margin-bottom: 20px; }
+  .choices { display: flex; flex-direction: column; gap: 9px; }
+  .choice {
+    background: var(--bg); border: 1.5px solid var(--border2); border-radius: 11px;
+    padding: 13px 13px; display: flex; align-items: flex-start; gap: 10px; cursor: pointer;
+    text-align: left; transition: border-color .1s, background .1s;
+  }
+  .choice:active { opacity: 0.8; }
+  .choice.selected { border-color: var(--blue); background: #2563EB12; }
+  .choice.correct  { border-color: var(--green); background: #3FB95012; cursor: default; }
+  .choice.wrong    { border-color: var(--red);   background: #F8514912; cursor: default; }
+  .choice.reveal   { border-color: var(--green); background: #3FB95008; cursor: default; }
+  .choice.dimmed   { opacity: 0.32; cursor: default; }
+  .c-letter {
+    min-width: 28px; height: 28px; border-radius: 7px; background: var(--border);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; flex-shrink: 0; margin-top: 1px;
+  }
+  .c-letter.sel  { background: var(--blue); }
+  .c-letter.ok   { background: var(--green); }
+  .c-letter.bad  { background: var(--red); }
+  .c-text { font-size: 14px; line-height: 1.55; color: var(--text); }
+  .action-row { display: flex; gap: 9px; margin-top: 18px; flex-wrap: wrap; }
+  .action-row > * { min-width: 0; }
+
+  /* ── EXPLANATION ── */
+  .exp-card { background: var(--bg); border: 1px solid var(--border); border-radius: 13px; padding: 18px; margin-top: 12px; }
+  .exp-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--dim); margin-bottom: 7px; }
+  .exp-text  { font-size: 14px; line-height: 1.65; color: #C9D1D9; }
+  .wrong-item { font-size: 13px; line-height: 1.55; color: var(--muted); margin-bottom: 5px; }
+  .wrong-ltr  { font-weight: 700; color: #C9D1D9; }
+  .tp-box { background: #2563EB12; border: 1px solid #2563EB35; border-radius: 10px; padding: 13px; margin-top: 13px; }
+  .tp-text { font-size: 14px; line-height: 1.65; color: var(--lblue); }
+
+  /* ── LOADING ── */
+  .loading-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 50vh; gap: 16px; }
+  .spinner { width: 38px; height: 38px; border: 3px solid var(--border); border-top-color: var(--blue); border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .load-txt { color: var(--dim); font-size: 14px; }
+
+  /* ── REVIEW ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 6px; }
+  .s-card { border-radius: 12px; padding: 16px 10px; text-align: center; border: 1px solid; }
+  .s-num  { font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+  .s-lbl  { font-size: 11px; color: var(--dim); margin-top: 3px; }
+  .t-break { display: flex; flex-direction: column; gap: 7px; }
+  .t-row   { display: flex; align-items: center; gap: 9px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; }
+  .t-name  { flex: 1; font-size: 12px; font-weight: 600; color: #C9D1D9; min-width: 0; }
+  .t-count { font-size: 11px; color: var(--dim); min-width: 32px; text-align: right; }
+  .t-bar   { width: 70px; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+  .t-fill  { height: 100%; border-radius: 3px; transition: width .4s; }
+  .t-pct   { font-size: 12px; font-weight: 700; min-width: 34px; text-align: right; }
+  .hist-list { display: flex; flex-direction: column; gap: 10px; }
+  .h-item  { border-radius: 12px; padding: 13px 14px; display: flex; gap: 11px; border: 1px solid; }
+  .h-dot   { width: 9px; height: 9px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .h-topic { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .h-text  { font-size: 13px; color: #C9D1D9; line-height: 1.5; margin-bottom: 6px; }
+  .h-answers { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .h-ans   { font-size: 12px; font-weight: 600; }
+  .h-tp    { font-size: 12px; color: var(--lblue); line-height: 1.5; background: #2563EB10; border-radius: 7px; padding: 8px 10px; margin-top: 6px; }
+  .diff-cards { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 4px; }
+  .diff-card { border-radius: 10px; padding: 11px 16px; text-align: center; border: 1px solid; min-width: 85px; }
+  .diff-card-num { font-size: 20px; font-weight: 800; }
+  .diff-card-lbl { font-size: 11px; color: var(--dim); margin-top: 2px; }
+  .diff-card-sub { font-size: 10px; color: var(--dim); }
+  .empty-wrap { text-align: center; padding: 50px 20px; }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-title { font-size: 16px; font-weight: 600; color: var(--muted); }
+  .empty-sub   { font-size: 13px; color: var(--dim); margin-top: 6px; }
+
+  /* ── ERROR ── */
+  .error-box { background: #F8514918; border: 1px solid var(--red); border-radius: 10px; padding: 12px 14px; color: var(--red); font-size: 14px; margin-bottom: 16px; }
+
+  /* ── API KEY SCREEN ── */
+  .api-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-top: 12px; }
+  .api-card h2 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .api-card p  { font-size: 13px; color: var(--dim); line-height: 1.6; margin-bottom: 16px; }
+  .api-input {
+    width: 100%; background: var(--bg); border: 1.5px solid var(--border2); border-radius: 10px;
+    padding: 12px 14px; color: var(--text); font-size: 14px; font-family: monospace; margin-bottom: 12px;
+  }
+  .api-input:focus { outline: none; border-color: var(--blue); }
+  .api-steps { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+  .api-steps li { font-size: 13px; color: var(--dim); line-height: 1.7; margin-left: 16px; }
+  .api-steps a  { color: var(--lblue); }
+  .api-note { font-size: 11px; color: var(--dim); text-align: center; margin-top: 8px; line-height: 1.5; }
+
+  /* ── INSTALL BANNER ── */
+  #install-banner {
+    display: none; position: fixed; bottom: calc(16px + var(--safe-bot)); left: 16px; right: 16px;
+    background: var(--surface); border: 1px solid var(--border2); border-radius: 14px;
+    padding: 14px 16px; z-index: 200; box-shadow: 0 8px 32px #00000080;
+    flex-direction: column; gap: 10px;
+  }
+  #install-banner.show { display: flex; }
+  .install-row { display: flex; align-items: center; gap: 12px; }
+  .install-icon { font-size: 28px; }
+  .install-text { flex: 1; }
+  .install-title { font-size: 14px; font-weight: 700; }
+  .install-sub   { font-size: 12px; color: var(--dim); margin-top: 2px; }
+  .install-btns  { display: flex; gap: 8px; }
+  .install-btn-yes { background: var(--blue); border: none; border-radius: 8px; padding: 8px 16px; color: #fff; font-size: 13px; font-weight: 700; flex: 1; }
+  .install-btn-no  { background: none; border: 1px solid var(--border2); border-radius: 8px; padding: 8px 14px; color: var(--dim); font-size: 13px; flex: 1; }
+
+  /* ── STREAK ── */
+  .streak-badge { display: flex; align-items: center; gap: 5px; background: #E0A05015; border: 1px solid #E0A05040; border-radius: 20px; padding: 4px 10px; font-size: 12px; color: var(--amber); font-weight: 700; }
+
+  /* touch scroll momentum */
+  .scroll-content { -webkit-overflow-scrolling: touch; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- Install banner -->
+<div id="install-banner">
+  <div class="install-row">
+    <div class="install-icon">📲</div>
+    <div class="install-text">
+      <div class="install-title">Install on your phone</div>
+      <div class="install-sub">Study offline, anytime</div>
+    </div>
+  </div>
+  <div class="install-btns">
+    <button class="install-btn-yes" id="install-yes">Install App</button>
+    <button class="install-btn-no"  id="install-no">Not now</button>
+  </div>
+</div>
+
+<script>
+// ── CONSTANTS ────────────────────────────────────────────────────────────────
+const TOPICS = [
+  { id:'biochemistry',    label:'Biochemistry',          icon:'🧬', color:'#4F86C6' },
+  { id:'immunology',      label:'Immunology',            icon:'🛡️', color:'#6BAE75' },
+  { id:'microbiology',    label:'Microbiology',          icon:'🦠', color:'#E07B54' },
+  { id:'pathology',       label:'Pathology',             icon:'🔬', color:'#9B6BB5' },
+  { id:'pharmacology',    label:'Pharmacology',          icon:'💊', color:'#E0A050' },
+  { id:'physiology',      label:'Physiology',            icon:'⚡', color:'#50A0C8' },
+  { id:'cardiovascular',  label:'Cardiovascular',        icon:'❤️', color:'#C85050' },
+  { id:'respiratory',     label:'Respiratory',           icon:'🫁', color:'#5BB8A0' },
+  { id:'renal',           label:'Renal',                 icon:'🫘', color:'#7B9ED9' },
+  { id:'gastrointestinal',label:'Gastrointestinal',      icon:'🫄', color:'#C8A050' },
+  { id:'endocrine',       label:'Endocrine',             icon:'🔄', color:'#A070C0' },
+  { id:'neurology',       label:'Neurology',             icon:'🧠', color:'#5B8DD9' },
+  { id:'psychiatry',      label:'Psychiatry',            icon:'🧩', color:'#D97B8D' },
+  { id:'reproductive',    label:'Reproductive',          icon:'🧫', color:'#7BC88D' },
+  { id:'hematology',      label:'Hematology & Oncology', icon:'🩸', color:'#C87B7B' },
+  { id:'musculoskeletal', label:'Musculoskeletal',       icon:'🦴', color:'#A09060' },
+  { id:'embryology',      label:'Embryology',            icon:'🌱', color:'#70B070' },
+  { id:'anatomy',         label:'Anatomy',               icon:'🫀', color:'#C09070' },
+];
+
+const DIFFICULTY = [
+  { id:'easy',   label:'Easy',   desc:'Core concepts'      },
+  { id:'medium', label:'Medium', desc:'Application'        },
+  { id:'hard',   label:'Hard',   desc:'Complex reasoning'  },
+  { id:'mixed',  label:'Mixed',  desc:'All levels'         },
+];
+
+const SYSTEM_PROMPT = `You are a USMLE Step 1 question writer trained on First Aid for the USMLE Step 1 2026 (35th edition). Generate high-quality, exam-style MCQs following strict NBME format.
+
+Rules:
+- Always write a clinical vignette (2-5 sentences) with patient presentation, labs, or findings
+- 5 answer choices (A-E), one clearly correct, others plausible but wrong
+- Provide a structured explanation:
+  1. Why the correct answer is right (mechanism)
+  2. Why each wrong answer is wrong (1 sentence each)
+  3. High-yield teaching point from First Aid 2026
+- Match difficulty: easy=direct recall, medium=one-step reasoning, hard=multi-step/complex pathophysiology
+- Respond ONLY in this exact JSON format, no markdown, no extra text:
+{
+  "question": "full clinical vignette and question stem",
+  "choices": {"A":"...","B":"...","C":"...","D":"...","E":"..."},
+  "correct": "A",
+  "explanation": {
+    "correct_reasoning": "...",
+    "wrong_answers": {"A":"...","B":"...","C":"...","D":"...","E":"..."},
+    "teaching_point": "..."
+  },
+  "difficulty": "medium",
+  "topic_tag": "specific subtopic"
+}`;
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+function loadState() {
+  try {
+    const s = localStorage.getItem('usmle_state');
+    return s ? JSON.parse(s) : null;
+  } catch { return null; }
+}
+function saveState(s) {
+  try { localStorage.setItem('usmle_state', JSON.stringify(s)); } catch {}
+}
+function loadStats() {
+  try {
+    const s = localStorage.getItem('usmle_stats');
+    return s ? JSON.parse(s) : { correct:0, total:0, history:[], streak:0, lastDate:'' };
+  } catch { return { correct:0, total:0, history:[], streak:0, lastDate:'' }; }
+}
+function saveStats(s) {
+  try { localStorage.setItem('usmle_stats', JSON.stringify(s)); } catch {}
+}
+function loadApiKey() {
+  return localStorage.getItem('anthropic_key') || '';
+}
+function saveApiKey(k) {
+  localStorage.setItem('anthropic_key', k);
+}
+
+let STATE = {
+  screen: 'apikey',      // apikey | home | config | quiz | review
+  mixMode: false,
+  selTopics: [],
+  selDiff: 'mixed',
+  activeTopicIds: [],
+  question: null,
+  selAnswer: null,
+  submitted: false,
+  loading: false,
+  error: null,
+};
+let STATS = loadStats();
+
+// Check if API key exists, skip to home
+const savedKey = loadApiKey();
+if (savedKey) STATE.screen = 'home';
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function diffColor(d)    { return d==='easy'?'#3FB950':d==='hard'?'#F85149':'#E0A050'; }
+function accColor(p)     { return p>=70?'#3FB950':p>=50?'#E0A050':'#F85149'; }
+function topicById(id)   { return TOPICS.find(t=>t.id===id); }
+
+function updateStreak() {
+  const today = new Date().toDateString();
+  if (STATS.lastDate === today) return;
+  const yesterday = new Date(Date.now()-86400000).toDateString();
+  STATS.streak = STATS.lastDate === yesterday ? (STATS.streak||0)+1 : 1;
+  STATS.lastDate = today;
+}
+
+function topicBreakdown() {
+  const map = {};
+  STATS.history.forEach(h => {
+    if (!map[h.topicId]) map[h.topicId] = { correct:0, total:0 };
+    map[h.topicId].total++;
+    if (h.correct) map[h.topicId].correct++;
+  });
+  return Object.entries(map).map(([id, v]) => {
+    const t = topicById(id);
+    return { id, label:t?.label||id, color:t?.color||'#7D8590', icon:t?.icon||'📚', ...v, pct:Math.round(v.correct/v.total*100) };
+  }).sort((a,b)=>a.pct-b.pct);
+}
+
+function diffBreakdown() {
+  const map = {};
+  STATS.history.forEach(h => {
+    const d = h.difficulty||'medium';
+    if (!map[d]) map[d] = { correct:0, total:0 };
+    map[d].total++; if (h.correct) map[d].correct++;
+  });
+  return Object.entries(map).map(([d,v])=>({d,...v,pct:Math.round(v.correct/v.total*100)}));
+}
+
+// ── API CALL ──────────────────────────────────────────────────────────────────
+async function fetchQuestion(topicIds, difficulty) {
+  const chosenId = pickRandom(topicIds);
+  const tObj = topicById(chosenId);
+  const topicLabel = tObj?.label || chosenId;
+  const diffNote = difficulty==='mixed'
+    ? 'randomly choose a difficulty level (easy, medium, or hard)'
+    : `difficulty: ${difficulty}`;
+
+  const apiKey = loadApiKey();
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body: JSON.stringify({
+      model:'claude-sonnet-4-6',
+      max_tokens:1000,
+      system:SYSTEM_PROMPT,
+      messages:[{ role:'user', content:`Generate a USMLE Step 1 MCQ on: ${topicLabel}. ${diffNote}. Include a realistic clinical scenario. Return only JSON.` }]
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(()=>({}));
+    throw new Error(err?.error?.message || `API error ${res.status}`);
+  }
+  const data = await res.json();
+  const text = data.content.map(i=>i.text||'').join('');
+  const clean = text.replace(/```json|```/g,'').trim();
+  const parsed = JSON.parse(clean);
+  return { ...parsed, _topicId: chosenId };
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function render() {
+  const app = document.getElementById('app');
+  const s = STATE;
+  const overallAcc = STATS.total>0 ? Math.round(STATS.correct/STATS.total*100) : 0;
+
+  // ── API KEY SCREEN ──
+  if (s.screen==='apikey') {
+    app.innerHTML = `
+    <div class="header">
+      <div class="logo">
+        <div class="logo-icon">Rx</div>
+        <div><div class="logo-text">USMLE Step 1 MCQ</div><div class="logo-sub">First Aid 2026 · 35th Edition</div></div>
+      </div>
+    </div>
+    <div class="scroll-content">
+      <div style="text-align:center;padding:20px 0 10px">
+        <div style="font-size:48px;margin-bottom:12px">🏥</div>
+        <div style="font-size:22px;font-weight:800;letter-spacing:-0.5px;margin-bottom:6px">Welcome</div>
+        <div style="font-size:13px;color:var(--dim);line-height:1.6">Enter your Anthropic API key to start generating<br>NBME-style USMLE Step 1 questions</div>
+      </div>
+      <div class="api-card">
+        <h2>🔑 API Key Setup</h2>
+        <p>Your key is stored only on this device and never shared. It's used to generate AI-powered questions.</p>
+        <div class="api-steps">
+          <ol>
+            <li>Go to <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a></li>
+            <li>Sign up or log in → API Keys → Create Key</li>
+            <li>Copy your key (starts with <code style="color:var(--lblue)">sk-ant-</code>)</li>
+            <li>Paste it below and tap Save</li>
+          </ol>
+        </div>
+        ${s.error ? `<div class="error-box">❌ ${s.error}</div>` : ''}
+        <input class="api-input" id="api-key-input" type="password" placeholder="sk-ant-api03-..." value="${loadApiKey()}"/>
+        <button class="btn-primary" id="save-key-btn" style="margin-top:0">Save & Continue →</button>
+        <div class="api-note">Your key is saved locally on this device.<br>It will persist across sessions.</div>
+      </div>
+    </div>`;
+    document.getElementById('save-key-btn').onclick = () => {
+      const val = document.getElementById('api-key-input').value.trim();
+      if (!val.startsWith('sk-')) { STATE.error='Key must start with sk-ant-…'; render(); return; }
+      saveApiKey(val); STATE.error=null; STATE.screen='home'; render();
+    };
+    return;
+  }
+
+  // ── HOME ──
+  if (s.screen==='home') {
+    const selSet = new Set(s.selTopics);
+    app.innerHTML = `
+    <div class="header">
+      <div class="logo">
+        <div class="logo-icon">Rx</div>
+        <div><div class="logo-text">USMLE Step 1 MCQ</div><div class="logo-sub">First Aid 2026</div></div>
+      </div>
+      <div class="h-right">
+        ${STATS.streak>1?`<div class="streak-badge">🔥 ${STATS.streak}</div>`:''}
+        ${STATS.total>0?`<div class="pill"><strong>${overallAcc}%</strong></div>`:''}
+        ${STATS.total>0?`<button class="btn-nav" id="go-review">📋</button>`:''}
+        <button class="btn-nav" id="go-apikey" title="API Key">🔑</button>
+      </div>
+    </div>
+    <div class="scroll-content">
+      <div class="hero">
+        <h1>Step 1 MCQ Bank</h1>
+        <p>AI-generated NBME-style questions · First Aid 2026</p>
+      </div>
+      <div class="mode-row">
+        <button class="mode-btn ${!s.mixMode?'active':''}" id="mode-single">Single Topic</button>
+        <button class="mode-btn ${s.mixMode?'active':''}"  id="mode-mix">🔀 Mix Topics</button>
+      </div>
+      <div class="sec-label">${s.mixMode?'Select topics to mix (or leave all for full shuffle)':'Choose a topic'}</div>
+      <div class="topics-grid">
+        ${TOPICS.map(t=>{
+          const sel = selSet.has(t.id);
+          return `<div class="topic-card ${sel?'selected':''}" data-id="${t.id}" style="${sel?`border-color:${t.color};background:${t.color}18`:''}" >
+            <div class="topic-icon">${t.icon}</div>
+            <div class="topic-label" style="color:${sel?t.color:'var(--muted)'}">${t.label}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      ${s.mixMode?`
+      <div class="mix-banner">
+        🔀 ${s.selTopics.length===0
+          ? 'All 18 topics will be shuffled randomly'
+          : `<strong style="color:var(--lblue)">${s.selTopics.length} topic${s.selTopics.length>1?'s':''} selected</strong> — questions rotate between them`}
+        ${s.selTopics.length>0?'<button class="clear-btn" id="clear-topics">Clear all</button>':''}
+      </div>
+      <div class="sec-label">Difficulty</div>
+      <div class="diff-row">
+        ${DIFFICULTY.map(d=>`<button class="diff-btn ${s.selDiff===d.id?'active':''}" data-diff="${d.id}">${d.label}<span class="diff-desc">${d.desc}</span></button>`).join('')}
+      </div>
+      <button class="btn-primary" id="start-mix-btn">Start Mixed Session →</button>
+      ` : ''}
+      <div style="height:20px"></div>
+    </div>`;
+
+    // events
+    document.querySelectorAll('.topic-card').forEach(el=>{
+      el.onclick = ()=>{
+        const id = el.dataset.id;
+        if (s.mixMode) {
+          STATE.selTopics = selSet.has(id) ? s.selTopics.filter(x=>x!==id) : [...s.selTopics, id];
+          render();
+        } else {
+          STATE.selTopics = [id]; STATE.screen='config'; render();
+        }
+      };
+    });
+    document.getElementById('mode-single').onclick = ()=>{ STATE.mixMode=false; STATE.selTopics=[]; render(); };
+    document.getElementById('mode-mix').onclick    = ()=>{ STATE.mixMode=true;  STATE.selTopics=[]; render(); };
+    const cr = document.getElementById('clear-topics');
+    if (cr) cr.onclick = ()=>{ STATE.selTopics=[]; render(); };
+    document.querySelectorAll('.diff-btn').forEach(b=>{ b.onclick=()=>{ STATE.selDiff=b.dataset.diff; render(); }; });
+    const sm = document.getElementById('start-mix-btn');
+    if (sm) sm.onclick = startSession;
+    const gr = document.getElementById('go-review');
+    if (gr) gr.onclick = ()=>{ STATE.screen='review'; render(); };
+    document.getElementById('go-apikey').onclick = ()=>{ STATE.screen='apikey'; render(); };
+    return;
+  }
+
+  // ── CONFIG ──
+  if (s.screen==='config') {
+    const tObj = topicById(s.selTopics[0]);
+    app.innerHTML = `
+    <div class="header">
+      <div class="logo"><div class="logo-icon">Rx</div><div><div class="logo-text">Configure</div></div></div>
+      <div class="h-right"><button class="btn-ghost" id="back-btn">← Back</button></div>
+    </div>
+    <div class="scroll-content">
+      <div class="config-header">
+        <div class="config-icon">${tObj?.icon||'📚'}</div>
+        <div>
+          <div class="config-title" style="color:${tObj?.color}">${tObj?.label}</div>
+          <div class="config-sub">Configure your session</div>
+        </div>
+      </div>
+      ${s.error?`<div class="error-box">❌ ${s.error}</div>`:''}
+      <div class="sec-label">Difficulty Level</div>
+      <div class="diff-row">
+        ${DIFFICULTY.map(d=>`<button class="diff-btn ${s.selDiff===d.id?'active':''}" data-diff="${d.id}">${d.label}<span class="diff-desc">${d.desc}</span></button>`).join('')}
+      </div>
+      <button class="btn-primary" id="start-btn">Generate Question →</button>
+    </div>`;
+    document.getElementById('back-btn').onclick = ()=>{ STATE.screen='home'; STATE.error=null; render(); };
+    document.querySelectorAll('.diff-btn').forEach(b=>{ b.onclick=()=>{ STATE.selDiff=b.dataset.diff; render(); }; });
+    document.getElementById('start-btn').onclick = startSession;
+    return;
+  }
+
+  // ── LOADING ──
+  if (s.screen==='quiz' && s.loading) {
+    app.innerHTML = `
+    <div class="header">
+      <div class="logo"><div class="logo-icon">Rx</div><div><div class="logo-text">USMLE Step 1</div></div></div>
+    </div>
+    <div class="scroll-content">
+      <div class="loading-wrap">
+        <div class="spinner"></div>
+        <div class="load-txt">Generating question…</div>
+      </div>
+    </div>`;
+    return;
+  }
+
+  // ── QUIZ ──
+  if (s.screen==='quiz' && s.question) {
+    const q = s.question;
+    const tObj = topicById(q._topicId);
+    const isOk = s.submitted && s.selAnswer === q.correct;
+    const dc = diffColor(q.difficulty);
+
+    const choiceState = (letter) => {
+      if (!s.submitted) return s.selAnswer===letter?'selected':'';
+      if (letter===q.correct) return 'correct';
+      if (letter===s.selAnswer) return 'wrong';
+      return 'dimmed';
+    };
+    const letterClass = (letter) => {
+      if (!s.submitted) return s.selAnswer===letter?'sel':'';
+      if (letter===q.correct) return 'ok';
+      if (letter===s.selAnswer) return 'bad';
+      return '';
+    };
+
+    app.innerHTML = `
+    <div class="header">
+      <div class="logo"><div class="logo-icon">Rx</div><div><div class="logo-text">USMLE Step 1</div><div class="logo-sub">First Aid 2026</div></div></div>
+      <div class="h-right">
+        ${STATS.total>0?`<div class="pill"><strong>${overallAcc}%</strong></div>`:''}
+        <button class="btn-nav" id="go-review-h">📋</button>
+        <button class="btn-nav" id="go-home-h">⌂</button>
+      </div>
+    </div>
+    <div class="scroll-content">
+      <div class="q-card">
+        <div class="meta-row">
+          ${tObj?`<span class="tag" style="background:${tObj.color}20;border:1px solid ${tObj.color}40;color:${tObj.color}">${tObj.icon} ${tObj.label}</span>`:''}
+          <span class="tag" style="background:${dc}20;border:1px solid ${dc}40;color:${dc}">${(q.difficulty||'medium').toUpperCase()}</span>
+          ${q.topic_tag?`<span class="tag" style="background:#7D859020;border:1px solid #7D859040;color:var(--dim)">${q.topic_tag}</span>`:''}
+        </div>
+        ${s.submitted?`<div class="res-badge ${isOk?'correct':'wrong'}">${isOk?'✓ Correct':'✗ Incorrect'}</div>`:''}
+        <div class="q-text">${q.question}</div>
+        <div class="choices">
+          ${Object.entries(q.choices).map(([letter,text])=>`
+          <div class="choice ${choiceState(letter)}" data-letter="${letter}">
+            <div class="c-letter ${letterClass(letter)}">${letter}</div>
+            <div class="c-text">${text}</div>
+          </div>`).join('')}
+        </div>
+        <div class="action-row">
+          ${!s.submitted
+            ? `<button class="btn-submit" id="submit-btn" ${!s.selAnswer?'disabled':''}>Submit Answer</button>
+               <button class="btn-ghost" id="change-topic-btn" style="flex:0;white-space:nowrap">Topics</button>`
+            : `<button class="btn-next" id="next-btn">Next →</button>
+               <button class="btn-ghost" id="review-btn">📋 Log</button>
+               <button class="btn-ghost" id="topics-btn">⌂</button>`
+          }
+        </div>
+      </div>
+      ${s.submitted?`
+      <div class="exp-card">
+        <div style="margin-bottom:14px">
+          <div class="exp-label">✅ Why ${q.correct} is correct</div>
+          <div class="exp-text">${q.explanation.correct_reasoning}</div>
+        </div>
+        <div style="margin-bottom:6px">
+          <div class="exp-label">❌ Why other choices are wrong</div>
+          ${Object.entries(q.explanation.wrong_answers).filter(([l])=>l!==q.correct).map(([l,r])=>`
+          <div class="wrong-item"><span class="wrong-ltr">${l}:</span> ${r}</div>`).join('')}
+        </div>
+        <div class="tp-box">
+          <div class="exp-label">📖 First Aid 2026 Teaching Point</div>
+          <div class="tp-text">${q.explanation.teaching_point}</div>
+        </div>
+      </div>`:''}
+      <div style="height:20px"></div>
+    </div>`;
+
+    // choice clicks
+    document.querySelectorAll('.choice').forEach(el=>{
+      el.onclick = ()=>{
+        if (s.submitted) return;
+        STATE.selAnswer = el.dataset.letter; render();
+      };
+    });
+    const sb = document.getElementById('submit-btn');
+    if (sb) sb.onclick = handleSubmit;
+    const nb = document.getElementById('next-btn');
+    if (nb) nb.onclick = ()=> loadQ(STATE.activeTopicIds, STATE.selDiff);
+    const rb = document.getElementById('review-btn');
+    if (rb) rb.onclick = ()=>{ STATE.screen='review'; render(); };
+    const tb = document.getElementById('topics-btn');
+    if (tb) tb.onclick = ()=>{ STATE.screen='home'; render(); };
+    const ct = document.getElementById('change-topic-btn');
+    if (ct) ct.onclick = ()=>{ STATE.screen='home'; render(); };
+    const grh = document.getElementById('go-review-h');
+    if (grh) grh.onclick = ()=>{ STATE.screen='review'; render(); };
+    const ghh = document.getElementById('go-home-h');
+    if (ghh) ghh.onclick = ()=>{ STATE.screen='home'; render(); };
+    return;
+  }
+
+  // ── REVIEW ──
+  if (s.screen==='review') {
+    const breakdown = topicBreakdown();
+    const dBreak    = diffBreakdown();
+    app.innerHTML = `
+    <div class="header">
+      <div class="logo"><div class="logo-icon">Rx</div><div><div class="logo-text">Review Log</div><div class="logo-sub">Session performance</div></div></div>
+      <div class="h-right">
+        <button class="btn-ghost" id="back-rev">← Back</button>
+        ${STATS.total>0?`<button class="btn-ghost" id="reset-btn" style="color:var(--red)">Reset</button>`:''}
+      </div>
+    </div>
+    <div class="scroll-content">
+      <div style="margin-bottom:20px">
+        <div style="font-size:22px;font-weight:800;letter-spacing:-0.5px;margin-bottom:4px">Review Log</div>
+        <div style="font-size:13px;color:var(--dim)">Your performance across topics &amp; difficulty</div>
+      </div>
+      <div class="stats-grid">
+        <div class="s-card" style="background:#2563EB12;border-color:#2563EB30">
+          <div class="s-num" style="color:var(--lblue)">${STATS.total}</div>
+          <div class="s-lbl">Attempted</div>
+        </div>
+        <div class="s-card" style="background:#3FB95012;border-color:#3FB95030">
+          <div class="s-num" style="color:var(--green)">${STATS.correct}</div>
+          <div class="s-lbl">Correct</div>
+        </div>
+        <div class="s-card" style="background:${accColor(overallAcc)}12;border-color:${accColor(overallAcc)}30">
+          <div class="s-num" style="color:${accColor(overallAcc)}">${overallAcc}%</div>
+          <div class="s-lbl">Accuracy</div>
+        </div>
+      </div>
+      ${STATS.streak>0?`<div style="text-align:center;margin:12px 0"><div class="streak-badge" style="display:inline-flex">🔥 ${STATS.streak}-day streak — keep going!</div></div>`:''}
+
+      ${STATS.total===0?`
+      <div class="empty-wrap">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">No questions yet</div>
+        <div class="empty-sub">Start a quiz session to track performance here.</div>
+      </div>`:`
+      ${dBreak.length>0?`
+      <div class="sec-label">🎯 By Difficulty</div>
+      <div class="diff-cards">
+        ${dBreak.map(({d,correct,total,pct})=>`
+        <div class="diff-card" style="background:${diffColor(d)}12;border-color:${diffColor(d)}35">
+          <div class="diff-card-num" style="color:${diffColor(d)}">${pct}%</div>
+          <div class="diff-card-lbl">${d.charAt(0).toUpperCase()+d.slice(1)}</div>
+          <div class="diff-card-sub">${correct}/${total}</div>
+        </div>`).join('')}
+      </div>`:''}
+
+      ${breakdown.length>0?`
+      <div class="sec-label">📊 By Topic</div>
+      <div class="t-break">
+        ${breakdown.map(t=>`
+        <div class="t-row">
+          <div style="font-size:15px">${t.icon}</div>
+          <div class="t-name">${t.label}</div>
+          <div class="t-count">${t.correct}/${t.total}</div>
+          <div class="t-bar"><div class="t-fill" style="width:${t.pct}%;background:${accColor(t.pct)}"></div></div>
+          <div class="t-pct" style="color:${accColor(t.pct)}">${t.pct}%</div>
+        </div>`).join('')}
+      </div>`:''}
+
+      <div class="sec-label">🕑 History (${STATS.history.length})</div>
+      <div class="hist-list">
+        ${STATS.history.map(h=>`
+        <div class="h-item" style="background:${h.correct?'#3FB95008':'#F8514908'};border-color:${h.correct?'#3FB95030':'#F8514930'}">
+          <div class="h-dot" style="background:${h.correct?'var(--green)':'var(--red)'}"></div>
+          <div style="flex:1;min-width:0">
+            <div class="h-topic" style="color:${h.topicColor}">${h.topicLabel}${h.subtopic?` · ${h.subtopic}`:''} · ${(h.difficulty||'').toUpperCase()}</div>
+            <div class="h-text">${h.snippet}</div>
+            <div class="h-answers">
+              <span class="h-ans" style="color:${h.correct?'var(--green)':'var(--red)'}">${h.correct?'✓':'✗'} (${h.yourLetter}): ${h.yourAnswer}</span>
+              ${!h.correct?`<span class="h-ans" style="color:var(--green)">✓ (${h.correctLetter}): ${h.correctAnswer}</span>`:''}
+            </div>
+            ${!h.correct&&h.teachingPoint?`<div class="h-tp">📖 ${h.teachingPoint}</div>`:''}
+          </div>
+        </div>`).join('')}
+      </div>
+      `}
+      <div style="height:20px"></div>
+    </div>`;
+
+    document.getElementById('back-rev').onclick = ()=>{ STATE.screen = STATE.question?'quiz':'home'; render(); };
+    const rr = document.getElementById('reset-btn');
+    if (rr) rr.onclick = ()=>{
+      if (confirm('Reset all stats? This cannot be undone.')) {
+        STATS = { correct:0, total:0, history:[], streak:0, lastDate:'' };
+        saveStats(STATS); STATE.screen='home'; render();
+      }
+    };
+    return;
+  }
+}
+
+// ── ACTIONS ──────────────────────────────────────────────────────────────────
+function startSession() {
+  const ids = STATE.selTopics.length > 0 ? STATE.selTopics : TOPICS.map(t=>t.id);
+  STATE.activeTopicIds = ids;
+  loadQ(ids, STATE.selDiff);
+}
+
+async function loadQ(ids, diff) {
+  STATE.loading = true; STATE.screen = 'quiz'; STATE.question = null;
+  STATE.selAnswer = null; STATE.submitted = false; STATE.error = null;
+  render();
+  try {
+    const q = await fetchQuestion(ids, diff);
+    STATE.question = q; STATE.loading = false; render();
+  } catch(e) {
+    STATE.loading = false; STATE.error = e.message || 'Failed to generate question.';
+    STATE.screen = STATE.mixMode ? 'home' : 'config'; render();
+  }
+}
+
+function handleSubmit() {
+  if (!STATE.selAnswer || !STATE.question) return;
+  STATE.submitted = true;
+  const ok = STATE.selAnswer === STATE.question.correct;
+  const q = STATE.question;
+  const tObj = topicById(q._topicId);
+  updateStreak();
+  STATS.correct += ok ? 1 : 0;
+  STATS.total++;
+  STATS.history.unshift({
+    topicId:      q._topicId,
+    topicLabel:   tObj?.label || q._topicId,
+    topicColor:   tObj?.color || '#7D8590',
+    subtopic:     q.topic_tag || '',
+    difficulty:   q.difficulty || STATE.selDiff,
+    snippet:      q.question.slice(0,110) + '…',
+    correct:      ok,
+    yourLetter:   STATE.selAnswer,
+    yourAnswer:   q.choices[STATE.selAnswer],
+    correctLetter:q.correct,
+    correctAnswer:q.choices[q.correct],
+    teachingPoint:q.explanation?.teaching_point || '',
+  });
+  // Keep last 200 entries
+  if (STATS.history.length > 200) STATS.history = STATS.history.slice(0,200);
+  saveStats(STATS);
+  render();
+}
+
+// ── SERVICE WORKER ────────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// ── PWA INSTALL PROMPT ────────────────────────────────────────────────────────
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const banner = document.getElementById('install-banner');
+  if (banner && !localStorage.getItem('install_dismissed')) banner.classList.add('show');
+});
+
+document.getElementById('install-yes').onclick = async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-banner').classList.remove('show');
+};
+document.getElementById('install-no').onclick = () => {
+  localStorage.setItem('install_dismissed','1');
+  document.getElementById('install-banner').classList.remove('show');
+};
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
